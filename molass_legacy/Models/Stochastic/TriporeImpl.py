@@ -4,6 +4,8 @@
     Copyright (c) 2024, SAXS Team, KEK-PF
 """
 import numpy as np
+import logging
+logger = logging.getLogger(__name__)
 from scipy.optimize import minimize
 from matplotlib.widgets import Slider, Button
 import molass_legacy.KekLib.DebugPlot as plt
@@ -196,7 +198,7 @@ def guess(x, y, mu, init_params=None, debug=False, debug_info=None):
         y_i = tripore_func(x, *init_params)
         area_i = np.sum(y_i)
         ratio = area_i/area
-        print("area ratio=", ratio)
+        logger.debug("area ratio= %s", ratio)
         if debug:
             print("M=", M)
             print("init_params=", init_params)

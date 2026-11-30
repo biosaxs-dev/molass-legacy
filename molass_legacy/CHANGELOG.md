@@ -8,6 +8,11 @@ Headings: **Changed (behavior)**, **Added**, **Fixed**, **Requires**.
 
 ## Unreleased
 
+### Changed (behavior)
+- Nothing in the results. The `area ratio=` / `guess_init_params: M2=` lines of the EDM, RobustEDM, LognormalPore and Tripore start
+  estimators (called directly, outside `upgrade()`, which already discards the legacy output) go to `logging` at DEBUG instead of stdout
+  (biosaxs-dev/molass-library#429).
+
 ### Fixed
 - #105: `edm_func` (the linear, `b = 0` branch) no longer overflows with a `RuntimeWarning` for times before the injection
   reaches the outlet; `exp(-V)` is evaluated only where it is needed. Values are unchanged.

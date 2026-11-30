@@ -4,6 +4,7 @@
     Copyright (c) 2023-2025, SAXS Team, KEK-PF
 """
 import numpy as np
+import logging
 from scipy.optimize import minimize
 from matplotlib.widgets import Slider
 import molass_legacy.KekLib.DebugPlot as plt
@@ -11,6 +12,7 @@ from molass_legacy.SecTheory.Edm import edm_func
 from molass_legacy.Models.Tentative import Model
 from molass_legacy.Models.ElutionModelUtils import compute_4moments, get_xies_from_height_ratio, x_from_height_ratio_impl
 
+logger = logging.getLogger(__name__)
 VERY_SMALL_VALUE = 1e-8
 
 def edm_impl(x, t0, u, a, b, e, Dz, c_inj):
@@ -39,7 +41,7 @@ def guess_init_params(M, t_inj=1.0):
     a = 0.5
     b = -4.0
     e = 0.4
-    print("guess_init_params: M2=", M2)
+    logger.debug("guess_init_params: M2= %s", M2)
     Dz = 0.2
     # c_inj estimation accounts for t_inj (EDM area ∝ c_inj × t_inj)
     # Factor 0.2 was calibrated with t_inj=2.0 implicit, so we need to scale:
