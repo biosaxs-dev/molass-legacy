@@ -153,12 +153,18 @@ def edm_func(t, u, a, b, e, Dz, c_inj, cinit=0, c0=0.0001, t_inj=1.0, L=30, z=30
         _R = 1 + a*_F
         _RPe = _R*L*u/Dz
         _tau_inj = u*t_inj/L
-        _tau = u*t/L
+        _tau = u*np.asarray(t, dtype=float)/L
         _xi = _x - _tau/_R
+        ret_y = np.zeros(np.shape(_tau))
         with np.errstate(divide='ignore', invalid='ignore'):
-            _V = _xi**2 * _RPe / (4*_tau)
-            _W = np.sqrt(np.pi*_tau/_RPe)
-            ret_y = c_inj * _tau_inj * np.exp(-_V) / (2*_W)
+            # Only the points the injection has reached the outlet at (tau/RPe > 0): the formula is NaN there and
+            # 0 elsewhere, and evaluating exp(-V) before the injection overflowed (RuntimeWarning, molass-legacy#105),
+            # as in the nonlinear branch below (molass-library#341).
+            valid = _tau/_RPe > 0
+            _tau_ = _tau[valid]
+            _V = _xi[valid]**2 * _RPe / (4*_tau_)
+            _W = np.sqrt(np.pi*_tau_/_RPe)
+            ret_y[valid] = c_inj * _tau_inj * np.exp(-_V) / (2*_W)
         ret_y[np.isnan(ret_y)] = 0
         return ret_y
     F = (1 - e)/e      # phase ratio

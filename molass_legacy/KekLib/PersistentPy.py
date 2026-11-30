@@ -5,7 +5,7 @@
 """
 import os
 import platform
-from molass_legacy.KekLib.BasicUtils import home_dir, exe_name
+from molass_legacy.KekLib.BasicUtils import home_dir, exe_name, check_folder_writable
 ON_WINDOWS = platform.system() == "Windows"
 
 class _LazyMessageBox:
@@ -35,23 +35,18 @@ def get_py_file_path(name):
     return '%s/%s/%s' % ( kek_tools_folder(), exe_name(), name )
 
 def make_py_file_path(folder, file):
-    if not os.path.exists( folder ):
-        os.makedirs( folder )
+    os.makedirs( folder, exist_ok=True )      # not "if not exists: makedirs": parallel runs of one script race (molass-library#410)
     app_folder   = '%s/%s' % ( folder, exe_name() )
-    if not os.path.exists( app_folder ):
-        os.makedirs( app_folder )
+    os.makedirs( app_folder, exist_ok=True )
 
     file_path = '%s/%s' % ( app_folder, file )
     if os.path.exists(file_path):
         # check if the file is writable
-        assert os.access(file_path, os.W_OK)
+        assert os.access(file_path, os.W_OK), 'the file is not writable: %s' % file_path
     else:
         # check if the folder is writable
         try:
-            access_test_file = os.path.join(app_folder, 'access_test')
-            fh = open(access_test_file, 'w')
-            fh.close()
-            os.remove(access_test_file)
+            check_folder_writable(app_folder)
         except Exception as exc:
             print('access error in', app_folder, exc)
             raise

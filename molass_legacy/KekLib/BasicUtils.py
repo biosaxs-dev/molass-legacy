@@ -107,6 +107,17 @@ def exe_name():
         name_ = name_.replace( ext, '' )
     return name_
 
+def check_folder_writable(folder):
+    """Raise the ``OSError`` of the first failure when ``folder`` cannot be written to.
+
+    The probe file has a name of its own (``tempfile.mkstemp``): runs of one script share the settings folder
+    (``exe_name()``), and a fixed probe name made one process remove or hold the file another one opened, which
+    failed parallel runs at start-up (molass-library#410)."""
+    import tempfile
+    fd, probe = tempfile.mkstemp( prefix='access_test_', dir=folder )
+    os.close( fd )
+    os.remove( probe )
+
 def home_dir():
     try:
         username = getpass.getuser()

@@ -6,6 +6,15 @@ Newest first. This file ships inside the installed package, next to `CONTEXT.md`
 
 Headings: **Changed (behavior)**, **Added**, **Fixed**, **Requires**.
 
+## Unreleased
+
+### Fixed
+- #105: `edm_func` (the linear, `b = 0` branch) no longer overflows with a `RuntimeWarning` for times before the injection
+  reaches the outlet; `exp(-V)` is evaluated only where it is needed. Values are unchanged.
+- biosaxs-dev/molass-library#410: parallel runs of one script no longer fail at start-up. The fixed `access_test` probe file
+  in the settings folder is replaced by `check_folder_writable` (a unique temporary file), and the folder creation in
+  `make_py_file_path` / `make_pickle_file_path` tolerates a concurrent creator.
+
 ## 1.7.3 (2026-11-18)
 
 ### Changed (behavior)
