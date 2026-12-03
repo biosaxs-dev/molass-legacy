@@ -6,7 +6,7 @@ Newest first. This file ships inside the installed package, next to `CONTEXT.md`
 
 Headings: **Changed (behavior)**, **Added**, **Fixed**, **Requires**.
 
-## Unreleased
+## 1.7.4 (2026-12-03)
 
 ### Changed (behavior)
 - Nothing in the results. The `area ratio=` / `guess_init_params: M2=` lines of the EDM, RobustEDM, LognormalPore and Tripore start
@@ -19,6 +19,9 @@ Headings: **Changed (behavior)**, **Added**, **Fixed**, **Requires**.
 - biosaxs-dev/molass-library#410: parallel runs of one script no longer fail at start-up. The fixed `access_test` probe file
   in the settings folder is replaced by `check_folder_writable` (a unique temporary file), and the folder creation in
   `make_py_file_path` / `make_pickle_file_path` tolerates a concurrent creator.
+
+### Requires
+`molass>=1.1.2`; `molass` 1.4.0 pairs with this release (its `molass_legacy>=1.7.4` pin).
 
 ## 1.7.3 (2026-11-18)
 
