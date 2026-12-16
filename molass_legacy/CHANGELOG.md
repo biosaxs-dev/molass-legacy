@@ -6,6 +6,13 @@ Newest first. This file ships inside the installed package, next to `CONTEXT.md`
 
 Headings: **Changed (behavior)**, **Added**, **Fixed**, **Requires**.
 
+## 1.7.5 (2026-12-16)
+
+Headline: the EDM rigorous optimizer no longer clips a start whose `a` is larger than 5.
+
+### Changed (behavior)
+- **The upper bound of the K_SEC parameter `a` of the EDM rigorous optimizer follows the start** (`ModelParams/EdmParams.py`, `get_xr_per_comp_bounds`; biosaxs-dev/molass-library#475). The bound was 5.0 for every data set; a start with a larger `a` (OAGI_INTERPARTICLE: 110 and 163; 17 % of 248 sets have an `a` above 5.0 after `upgrade('edm')`, among them the bundled `SAMPLE1`) lay outside the bounds, scipy clipped it to the bound (the start SV fell from 85.8 to 48.4), and every basin-hopping job started from that point and could not improve on the start. The bound is now `max(5.0, 3 x the largest a of the start)`, fixed at the first call (and grown if a later vector exceeds it). Starts with `a` of 5.0 or less have the same bounds as before.
+
 ## 1.7.4 (2026-12-03)
 
 ### Changed (behavior)
