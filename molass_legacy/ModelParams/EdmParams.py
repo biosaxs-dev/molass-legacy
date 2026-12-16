@@ -23,6 +23,7 @@ from molass_legacy.Optimizer.BasicOptimizer import AVOID_VANISHING_RATIO
 
 NUM_COL_PARAMS = 4       # t0_sh, u_sh, e_sh, Dz_sh
 NUM_ELEMENT_PARAMS = 3   # a, b, c_inj  per component
+A_UPPER = 5.0            # default upper bound of a (K_SEC); raised to follow a larger start (get_xr_per_comp_bounds)
 
 
 class EdmParams:
@@ -122,7 +123,10 @@ class EdmParams:
         Bounds mirror EdmOptimizer.py conventions, but must be finite (BasicOptimizer
         converts them to a numpy array for parameter scaling):
         - a  (K_SEC): lower-bounded at near-zero; upper cap 5.0 is well above the
-          physically expected range [0, 1] and above observed values (e.g. a ≈ 1.63).
+          physically expected range [0, 1] and above observed values (e.g. a ≈ 1.63), but
+          the start of a data set can have a much larger a (e.g. 110 and 163 for OAGI_INTERPARTICLE):
+          the cap then follows the start (3 x its largest a, fixed at the first call) so that the
+          start is inside the bounds (molass-library#475: scipy clipped such a start to a = 5).
         - b: wide symmetric range that comfortably covers extreme values (e.g. b ≈ -30)
           that arise when L-BFGS-B finds flexible asymmetric curve shapes.
         """
@@ -132,9 +136,12 @@ class EdmParams:
         # fit. b < 0 gives a fronting peak (b > 0 a tailing one): only a component flagged True may use it,
         # the others get b >= 0; with no flags every component keeps the wide range (the former behavior).
         fronting_flags = getattr(self, 'fronting_flags', None)
+        a_upper = getattr(self, '_a_upper', None)
+        if a_upper is None or np.max(xr_params_abc[:, 0]) > a_upper:
+            a_upper = self._a_upper = max(A_UPPER, 3.0 * float(np.max(xr_params_abc[:, 0])))
         bounds = []
         for k, (a_k, b_k, c_inj_k) in enumerate(xr_params_abc):
-            bounds.append((0.0001, 5.0))                        # a  (K_SEC; finite upper for BasicOptimizer)
+            bounds.append((0.0001, a_upper))                    # a  (K_SEC; finite upper for BasicOptimizer)
             if fronting_flags is not None and k < len(fronting_flags) and not fronting_flags[k]:
                 bounds.append((0.0, 50.0))                      # b  (no fronting)
             else:
