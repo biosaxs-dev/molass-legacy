@@ -6,7 +6,9 @@ Newest first. This file ships inside the installed package, next to `CONTEXT.md`
 
 Headings: **Changed (behavior)**, **Added**, **Fixed**, **Requires**.
 
-## Unreleased
+## 1.7.6 (2026-12-22)
+
+Headline: the EDM rigorous optimizer no longer clips a `c_inj` start that lies outside the usual bounds.
 
 ### Changed (behavior)
 - **The c_inj bound of the EDM rigorous optimizer follows a start outside the usual bounds** (`ModelParams/EdmParams.py`, `get_xr_per_comp_bounds`; biosaxs-dev/molass-library#477). The bounds were `0.02 x the largest c_inj` to `min(5.0, 2 x the largest c_inj)`; a start outside them (OAGI_INTERPARTICLE: `c_inj` 9.37 above the cap 5.0 in the default EDM estimate; a weak component 50 or more times smaller than the strongest, floor 0.05 against 0.096; 49 of 244 inventory sets have a `c_inj` start outside the bounds) was clipped by scipy into the bounds, which is another model. A component whose start is outside now gets `0.5 x` to `2 x` its own start (fixed at the first call, grown and never narrowed); components inside the usual bounds keep them. Effect on a run (whether the clipped start harmed it) is not measured.
