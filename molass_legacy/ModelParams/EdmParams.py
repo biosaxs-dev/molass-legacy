@@ -129,6 +129,10 @@ class EdmParams:
           start is inside the bounds (molass-library#475: scipy clipped such a start to a = 5).
         - b: wide symmetric range that comfortably covers extreme values (e.g. b ≈ -30)
           that arise when L-BFGS-B finds flexible asymmetric curve shapes.
+        - c_inj: between a fraction (AVOID_VANISHING_RATIO) of the largest c_inj of the start and twice that largest value, capped by
+          MIN_C_INJ / MAX_C_INJ. A component whose start lies outside these (a c_inj of 9.4 above the cap 5.0 for OAGI_INTERPARTICLE, or 0.05
+          below the floor of a start with a component 50 times larger) gets a bound around its own start (0.5 x and 2 x, fixed at the first call and
+          never narrowed again) so that the start is inside the bounds (molass-library#477: scipy clipped such a start into the bounds, which is another model).
         """
         c_inj_max = np.max(xr_params_abc[:, 2])       # c_inj is column 2
         c_inj_min = c_inj_max * AVOID_VANISHING_RATIO
@@ -139,6 +143,8 @@ class EdmParams:
         a_upper = getattr(self, '_a_upper', None)
         if a_upper is None or np.max(xr_params_abc[:, 0]) > a_upper:
             a_upper = self._a_upper = max(A_UPPER, 3.0 * float(np.max(xr_params_abc[:, 0])))
+        c_inj_lo, c_inj_hi = max(MIN_C_INJ, c_inj_min), min(MAX_C_INJ, c_inj_max * 2)
+        widened = self.__dict__.setdefault('_c_inj_widened', {})
         bounds = []
         for k, (a_k, b_k, c_inj_k) in enumerate(xr_params_abc):
             bounds.append((0.0001, a_upper))                    # a  (K_SEC; finite upper for BasicOptimizer)
@@ -146,7 +152,15 @@ class EdmParams:
                 bounds.append((0.0, 50.0))                      # b  (no fronting)
             else:
                 bounds.append((-50.0, 50.0))                    # b  (wide; covers fitted ≈ ±31)
-            bounds.append((max(MIN_C_INJ, c_inj_min), min(MAX_C_INJ, c_inj_max * 2)))  # c_inj
+            if k in widened:
+                if c_inj_k < widened[k][0] or c_inj_k > widened[k][1]:   # a later x outside what was fixed: grow, never shrink
+                    widened[k] = (min(widened[k][0], max(MIN_C_INJ, 0.5 * c_inj_k)), max(widened[k][1], 2.0 * c_inj_k))
+            elif c_inj_k < c_inj_lo or c_inj_k > c_inj_hi:      # the start is outside the usual bounds: they follow it (molass-library#477)
+                widened[k] = (max(MIN_C_INJ, 0.5 * c_inj_k), 2.0 * c_inj_k)
+            lo_k, hi_k = c_inj_lo, c_inj_hi
+            if k in widened:
+                lo_k, hi_k = min(lo_k, widened[k][0]), max(hi_k, widened[k][1])
+            bounds.append((lo_k, hi_k))                         # c_inj
         return bounds
 
     def get_edm_col_bounds(self, edm_colparams):
