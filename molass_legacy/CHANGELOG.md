@@ -6,6 +6,19 @@ Newest first. This file ships inside the installed package, next to `CONTEXT.md`
 
 Headings: **Changed (behavior)**, **Added**, **Fixed**, **Requires**.
 
+## 1.7.7 (2026-12-25)
+
+Headline: ALMERGE receives concentration-normalized profiles.
+
+### Changed (behavior)
+- **ALMERGE input is divided by concentration** (#106): intensity and error are divided by each frame's concentration before calling ALMERGE, and the result is scaled to the highest used concentration. Earlier versions passed measured intensities directly and could under-correct interparticle effects; results can change.
+
+### Fixed
+- Exclude frames with nonpositive concentration from the ALMERGE input.
+
+### Requires
+- `molass>=1.1.2`.
+
 ## 1.7.6 (2026-12-22)
 
 Headline: the EDM rigorous optimizer no longer clips a `c_inj` start that lies outside the usual bounds.
